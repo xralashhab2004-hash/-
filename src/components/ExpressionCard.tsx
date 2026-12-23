@@ -9,6 +9,7 @@ import {
   Trash2,
   Volume2,
 } from 'lucide-react';
+import { ExpressionIllustration } from '@/src/components/ExpressionIllustration';
 import { STRUCTURE_LABELS_AR } from '@/src/data/expressions';
 import { UNIT_MAP } from '@/src/data/units';
 import { speakText, stopAllSpeech } from '@/src/services/speech';
@@ -40,12 +41,12 @@ export function ExpressionCard({
   defaultExpanded = true,
 }: ExpressionCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const [playingSlot, setPlayingSlot] = useState<'main-normal' | 'main-slow' | 'example' | null>(null);
+  const [playingSlot, setPlayingSlot] = useState<'main-normal' | 'main-slow' | 'example1' | 'example2' | null>(null);
 
   const unit = UNIT_MAP[expression.unitId];
 
   const handlePlay = (
-    slot: 'main-normal' | 'main-slow' | 'example',
+    slot: 'main-normal' | 'main-slow' | 'example1' | 'example2',
     text: string,
     rate: number,
     audioUrl?: string
@@ -103,70 +104,84 @@ export function ExpressionCard({
         </div>
       </div>
 
-      {/* Main English sentence */}
-      <h3
-        dir="ltr"
-        className="font-en text-lg sm:text-[21px] font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100 mb-3"
-      >
-        {expression.english}
-      </h3>
+      {/* Main 2-column visual + text header */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start pb-4 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="md:col-span-8 min-w-0">
+          {/* Main English sentence */}
+          <h3
+            dir="ltr"
+            className="font-en text-lg sm:text-[21px] font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100 mb-3 text-left"
+          >
+            {expression.english}
+          </h3>
 
-      {/* Audio controls */}
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        <button
-          type="button"
-          onClick={() =>
-            handlePlay('main-normal', expression.english, 1, expression.audioUrl)
-          }
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-            playingSlot === 'main-normal'
-              ? 'bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700'
-          }`}
-        >
-          {playingSlot === 'main-normal' ? (
-            <Square className="w-3 h-3 fill-current" />
-          ) : (
-            <Volume2 className="w-3.5 h-3.5" />
-          )}
-          <span>{playingSlot === 'main-normal' ? 'إيقاف' : 'استماع طبيعي'}</span>
-        </button>
+          {/* Audio controls */}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <button
+              type="button"
+              onClick={() =>
+                handlePlay('main-normal', expression.english, 1, expression.audioUrl)
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                playingSlot === 'main-normal'
+                  ? 'bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700'
+              }`}
+            >
+              {playingSlot === 'main-normal' ? (
+                <Square className="w-3 h-3 fill-current" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
+              <span>{playingSlot === 'main-normal' ? 'إيقاف' : 'استماع طبيعي'}</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() =>
-            handlePlay('main-slow', expression.english, 0.72, expression.audioUrl)
-          }
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-            playingSlot === 'main-slow'
-              ? 'bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700'
-          }`}
-        >
-          {playingSlot === 'main-slow' ? (
-            <Square className="w-3 h-3 fill-current" />
-          ) : (
-            <Volume2 className="w-3.5 h-3.5" />
-          )}
-          <span>{playingSlot === 'main-slow' ? 'إيقاف' : 'ببطء (0.7x)'}</span>
-        </button>
+            <button
+              type="button"
+              onClick={() =>
+                handlePlay('main-slow', expression.english, 0.72, expression.audioUrl)
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                playingSlot === 'main-slow'
+                  ? 'bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700'
+              }`}
+            >
+              {playingSlot === 'main-slow' ? (
+                <Square className="w-3 h-3 fill-current" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
+              <span>{playingSlot === 'main-slow' ? 'إيقاف' : 'ببطء (0.7x)'}</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition-colors mr-auto"
-        >
-          <span>{expanded ? 'إخفاء الشرح' : 'عرض الشرح والمثال'}</span>
-          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        </button>
-      </div>
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition-colors mr-auto"
+            >
+              <span>{expanded ? 'إخفاء الشرح' : 'عرض الشرح والأمثلة'}</span>
+              {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
 
-      {/* Arabic translation */}
-      <div
-        dir="rtl"
-        className="text-[15px] sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed pb-4 border-b border-slate-100 dark:border-slate-800/80"
-      >
-        {expression.arabic}
+          {/* Arabic translation */}
+          <div
+            dir="rtl"
+            className="text-[15px] sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed"
+          >
+            {expression.arabic}
+          </div>
+        </div>
+
+        <div className="md:col-span-4 w-full">
+          <ExpressionIllustration
+            expression={expression}
+            compact
+            showCaption
+            label={expression.visualHintAr}
+          />
+        </div>
       </div>
 
       {/* Expandable explanation, key expressions, and extra example */}
@@ -206,42 +221,85 @@ export function ExpressionCard({
             </div>
           )}
 
-          {/* Extra example in a different context */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                مثال إضافي في سياق مختلف
-              </span>
-              <button
-                type="button"
-                onClick={() => handlePlay('example', expression.extraExampleEn, 1)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D6E6E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0"
+          {/* Two additional examples in different contexts */}
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="rounded-lg bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-3.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  مثال إضافي 1
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handlePlay('example1', expression.extraExampleEn, 1)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0D6E6E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0"
+                >
+                  {playingSlot === 'example1' ? (
+                    <>
+                      <Square className="w-3 h-3 fill-current" />
+                      <span>إيقاف</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>استماع</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p
+                dir="ltr"
+                className="font-en text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed text-left"
               >
-                {playingSlot === 'example' ? (
-                  <>
-                    <Square className="w-3 h-3 fill-current" />
-                    <span>إيقاف</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>استماع</span>
-                  </>
-                )}
-              </button>
+                {expression.extraExampleEn}
+              </p>
+              <p
+                dir="rtl"
+                className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed"
+              >
+                {expression.extraExampleAr}
+              </p>
             </div>
-            <p
-              dir="ltr"
-              className="font-en text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed"
-            >
-              {expression.extraExampleEn}
-            </p>
-            <p
-              dir="rtl"
-              className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed"
-            >
-              {expression.extraExampleAr}
-            </p>
+
+            {expression.secondExampleEn && (
+              <div className="rounded-lg bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-3.5">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    مثال إضافي 2
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handlePlay('example2', expression.secondExampleEn ?? '', 1)
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0D6E6E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0"
+                  >
+                    {playingSlot === 'example2' ? (
+                      <>
+                        <Square className="w-3 h-3 fill-current" />
+                        <span>إيقاف</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>استماع</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p
+                  dir="ltr"
+                  className="font-en text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed text-left"
+                >
+                  {expression.secondExampleEn}
+                </p>
+                <p
+                  dir="rtl"
+                  className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed"
+                >
+                  {expression.secondExampleAr}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}

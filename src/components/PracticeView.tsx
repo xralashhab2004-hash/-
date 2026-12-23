@@ -3,13 +3,16 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Eye,
   Headphones,
+  Image as ImageIcon,
   MessageSquare,
   RotateCcw,
   Square,
   Volume2,
   XCircle,
 } from 'lucide-react';
+import { ExpressionIllustration } from '@/src/components/ExpressionIllustration';
 import {
   EXERCISE_TYPES_META,
   buildExerciseSession,
@@ -74,6 +77,7 @@ export function PracticeView({
     null
   );
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [showImageHint, setShowImageHint] = useState(false);
 
   const startSession = (config: ActivePracticeConfig) => {
     stopAllSpeech();
@@ -116,6 +120,7 @@ export function PracticeView({
     setBuiltWords([]);
     setTextInput('');
     setMatchDetail(null);
+    setShowImageHint(false);
   };
 
   const currentItem = items[currentIdx];
@@ -182,7 +187,7 @@ export function PracticeView({
             التدريب التفاعلي
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            اختر نطاق الجمل ثم ابدأ أي نوع من أنواع التمارين السبعة لتثبيت التعبيرات في سياقات حقيقية.
+            اختر نطاق الجمل ثم ابدأ أي نوع من أنواع التمارين الثمانية بما فيها لعبة ربط الصور بالتعبيرات.
           </p>
         </header>
 
@@ -210,8 +215,8 @@ export function PracticeView({
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               نطاق المستوى
             </label>
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-              {(['all', 'B1', 'B1+', 'B2'] as const).map((lvl) => (
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              {(['all', 'A2', 'B1', 'B1+', 'B2'] as const).map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
@@ -231,8 +236,8 @@ export function PracticeView({
           </div>
         </section>
 
-        {/* 7 Exercise Types Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* 8 Exercise Types Grid */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {EXERCISE_TYPES_META.map((meta, index) => (
             <button
               key={meta.id}
@@ -290,13 +295,26 @@ export function PracticeView({
               onClick={() =>
                 startSession({
                   type: 'level-check',
-                  labelAr: 'اختبار إتقان مستوى B1',
-                  level: 'B1',
+                  labelAr: 'اختبار إتقان مستوى A2',
+                  level: 'A2',
                 })
               }
               className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950 hover:opacity-90 whitespace-nowrap"
             >
-              اختبار مستوى B1
+              اختبار مستوى <span dir="ltr" className="inline-block font-en">A2</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                startSession({
+                  type: 'level-check',
+                  labelAr: 'اختبار إتقان مستوى B1',
+                  level: 'B1',
+                })
+              }
+              className="px-4 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              اختبار مستوى <span dir="ltr" className="inline-block font-en">B1</span>
             </button>
             <button
               type="button"
@@ -309,7 +327,7 @@ export function PracticeView({
               }
               className="px-4 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
             >
-              اختبار مستوى B1+
+              اختبار مستوى <span dir="ltr" className="inline-block font-en">B1+</span>
             </button>
           </div>
         </section>
@@ -849,31 +867,147 @@ export function PracticeView({
           </div>
         )}
 
-        {/* Instant feedback banner */}
-        {answered && (
-          <div
-            className={`p-4 rounded-xl border space-y-1.5 ${
-              isCorrect
-                ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-                : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-900 dark:text-red-200'
-            }`}
-          >
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              {isCorrect ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>إجابة صحيحة!</span>
-                </>
-              ) : (
-                <>
-                  <XCircle className="w-4 h-4 shrink-0" />
-                  <span>ليست الإجابة الأدق — ستُضاف لقائمة المراجعة.</span>
-                </>
-              )}
+        {/* 8. Image-to-Expression Matching Game */}
+        {currentItem.kind === 'image-match' && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <ImageIcon className="w-4 h-4 text-[#0D6E6E] dark:text-[#2DD4BF]" />
+                <span>اختر التعبير الإنجليزي الأنسب للصورة التوضيحية</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowImageHint((v) => !v)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D6E6E] dark:text-[#2DD4BF] hover:underline"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>{showImageHint ? 'إخفاء التلميح' : 'تلميح عربي'}</span>
+              </button>
             </div>
-            <p className="text-xs leading-relaxed opacity-90">{currentItem.explanationAr}</p>
+
+            <div className="max-w-md mx-auto">
+              <ExpressionIllustration
+                visualKey={currentItem.visualKey}
+                showCaption={false}
+              />
+            </div>
+
+            {showImageHint && (
+              <p className="text-center text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2">
+                سياق الصورة: {currentItem.sceneLabelAr} — {currentItem.arabicHint}
+              </p>
+            )}
+
+            <div className="space-y-2.5">
+              {currentItem.options.map((opt, idx) => {
+                const isAnswer = idx === currentItem.correctIndex;
+                let style =
+                  'border-slate-200 dark:border-slate-700 hover:border-[#0D6E6E] dark:hover:border-[#2DD4BF] text-slate-800 dark:text-slate-200';
+                if (answered) {
+                  if (isAnswer) {
+                    style =
+                      'border-emerald-600 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200';
+                  } else if (selectedOption === idx) {
+                    style =
+                      'border-red-500 bg-red-50 dark:bg-red-500/15 text-red-900 dark:text-red-200';
+                  } else {
+                    style = 'border-slate-200 dark:border-slate-800 opacity-50 text-slate-500';
+                  }
+                }
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => {
+                      setSelectedOption(idx);
+                      recordOutcome(isAnswer, currentItem.expressionId);
+                    }}
+                    dir="ltr"
+                    className={`w-full font-en text-sm font-medium text-left px-4 py-3.5 rounded-xl border transition-colors ${style}`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            {answered && (
+              <div className="flex justify-start">
+                <button
+                  type="button"
+                  onClick={() => playAudio(currentItem.options[currentItem.correctIndex], 1)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>استمع للتعبير الصحيح</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
+
+        {/* Instant feedback banner with centralized audio playback for every exercise */}
+        {answered && (() => {
+          const targetAudioText =
+            currentItem.kind === 'listening' || currentItem.kind === 'build'
+              ? currentItem.targetEnglish
+              : currentItem.kind === 'translate'
+                ? currentItem.modelAnswer
+                : currentItem.kind === 'image-match'
+                  ? currentItem.options[currentItem.correctIndex]
+                  : expressions.find((e) => e.id === currentItem.expressionId)?.english ?? '';
+
+          return (
+            <div
+              className={`p-4 rounded-xl border space-y-2.5 ${
+                isCorrect
+                  ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-900 dark:text-red-200'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  {isCorrect ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>إجابة صحيحة!</span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="w-4 h-4 shrink-0" />
+                      <span>ليست الإجابة الأدق — ستُضاف لقائمة المراجعة.</span>
+                    </>
+                  )}
+                </div>
+                {targetAudioText && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => playAudio(targetAudioText, 1)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-slate-900/60 border border-current/20 hover:bg-white dark:hover:bg-slate-900 transition-colors"
+                    >
+                      {isPlayingAudio ? (
+                        <Square className="w-3 h-3 fill-current" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5" />
+                      )}
+                      <span>استماع للتعبير</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => playAudio(targetAudioText, 0.72)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/60 dark:bg-slate-900/40 border border-current/15 hover:bg-white dark:hover:bg-slate-900 transition-colors"
+                    >
+                      <span>ببطء</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs leading-relaxed opacity-90">{currentItem.explanationAr}</p>
+            </div>
+          );
+        })()}
 
         {/* Next Button */}
         {answered && (

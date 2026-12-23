@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Lock, Plus, Search } from 'lucide-react';
+import { ArrowLeft, BookOpenText, CheckCircle2, Lock, Plus, Search } from 'lucide-react';
 import { ExpressionCard } from '@/src/components/ExpressionCard';
-import { STRUCTURE_LABELS_AR, STRUCTURE_TYPES } from '@/src/data/expressions';
+import { EXPRESSION_MAP, STRUCTURE_LABELS_AR, STRUCTURE_TYPES } from '@/src/data/expressions';
+import { STORIES } from '@/src/data/stories';
 import { UNITS } from '@/src/data/units';
 import type { Expression, LearningProgress, Level, StructureType } from '@/src/types/learning';
 
@@ -16,6 +17,7 @@ interface LibraryViewProps {
   onDeleteCustom: (id: string) => void;
   onOpenAddModal: () => void;
   onStartLevelCheck: (level: Level) => void;
+  onOpenStory: (storyId: string) => void;
 }
 
 type StatusFilter = 'all' | 'unlearned' | 'learned' | 'favorites' | 'review';
@@ -31,16 +33,35 @@ export function LibraryView({
   onDeleteCustom,
   onOpenAddModal,
   onStartLevelCheck,
+  onOpenStory,
 }: LibraryViewProps) {
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<'all' | Level>('all');
   const [structureFilter, setStructureFilter] = useState<'all' | StructureType>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [viewMode, setViewMode] = useState<'list' | 'batches'>('list');
   const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleBatches, setVisibleBatches] = useState(5);
 
   const learnedSet = useMemo(() => new Set(progress.learnedIds), [progress.learnedIds]);
   const favoriteSet = useMemo(() => new Set(progress.favoriteIds), [progress.favoriteIds]);
   const reviewSet = useMemo(() => new Set(progress.reviewIds), [progress.reviewIds]);
+
+  const levelCounts = useMemo(
+    () => ({
+      all: expressions.length,
+      A2: expressions.filter((e) => e.level === 'A2').length,
+      B1: expressions.filter((e) => e.level === 'B1').length,
+      'B1+': expressions.filter((e) => e.level === 'B1+').length,
+      B2: expressions.filter((e) => e.level === 'B2').length,
+    }),
+    [expressions]
+  );
+
+  const filteredStories = useMemo(
+    () => (levelFilter === 'all' ? STORIES : STORIES.filter((s) => s.level === levelFilter)),
+    [levelFilter]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -73,6 +94,7 @@ export function LibraryView({
   ]);
 
   const isSelectedLevelLocked =
+    (levelFilter === 'B1' && !progress.levelUnlocked.B1) ||
     (levelFilter === 'B1+' && !progress.levelUnlocked['B1+']) ||
     (levelFilter === 'B2' && !progress.levelUnlocked.B2);
 
@@ -87,20 +109,54 @@ export function LibraryView({
             {activeUnit ? `${activeUnit.number}. ${activeUnit.titleAr}` : 'مكتبة الجمل والتعبيرات'}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {activeUnit
-              ? activeUnit.descriptionAr
-              : `تصفح ${expressions.length} جملة وتعبير طبيعي موزعة على 12 وحدة ومستويات B1 وB1+ وB2.`}
+            {activeUnit ? (
+              activeUnit.descriptionAr
+            ) : (
+              <>
+                تصفح {expressions.length} جملة وتعبير طبيعي موزعة على 12 وحدة ومستويات{' '}
+                <span dir="ltr" className="inline-block font-en font-medium">A2</span> و
+                <span dir="ltr" className="inline-block font-en font-medium">B1</span> و
+                <span dir="ltr" className="inline-block font-en font-medium">B1+</span> و
+                <span dir="ltr" className="inline-block font-en font-medium">B2</span>.
+              </>
+            )}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenAddModal}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950 hover:bg-[#0A5858] dark:hover:bg-[#5EEAD4] whitespace-nowrap shrink-0 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>إضافة تعبير جديد</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              عرض القائمة
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('batches')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
+                viewMode === 'batches'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              مسار المجموعات ({STORIES.length} × 10)
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950 hover:bg-[#0A5858] dark:hover:bg-[#5EEAD4] whitespace-nowrap shrink-0 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>إضافة تعبير جديد</span>
+          </button>
+        </div>
       </header>
 
       {/* Search & Filter Toolbar */}
@@ -161,9 +217,10 @@ export function LibraryView({
 
         {/* Segmented level & status controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-            {(['all', 'B1', 'B1+', 'B2'] as const).map((lvl) => {
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+            {(['all', 'A2', 'B1', 'B1+', 'B2'] as const).map((lvl) => {
               const locked =
+                (lvl === 'B1' && !progress.levelUnlocked.B1) ||
                 (lvl === 'B1+' && !progress.levelUnlocked['B1+']) ||
                 (lvl === 'B2' && !progress.levelUnlocked.B2);
               return (
@@ -173,6 +230,7 @@ export function LibraryView({
                   onClick={() => {
                     setLevelFilter(lvl);
                     setVisibleCount(12);
+                    setVisibleBatches(5);
                   }}
                   className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
                     levelFilter === lvl
@@ -182,7 +240,7 @@ export function LibraryView({
                 >
                   {locked && <Lock className="w-3 h-3" />}
                   <span dir="ltr" className={lvl === 'all' ? 'font-ar' : 'font-en'}>
-                    {lvl === 'all' ? 'كل المستويات' : lvl}
+                    {lvl === 'all' ? `الكل (${levelCounts.all})` : `${lvl} (${levelCounts[lvl]})`}
                   </span>
                 </button>
               );
@@ -226,18 +284,24 @@ export function LibraryView({
             <Lock className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <h2 className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                مستوى {levelFilter} لم يُفتح بعد في مسارك المتدرج
+                مستوى <span dir="ltr" className="inline-block font-en">{levelFilter}</span> لم يُفتح بعد في مسارك المتدرج
               </h2>
               <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-1">
-                {levelFilter === 'B1+'
-                  ? 'لفتح مستوى B1+، أتقن 12 جملة من مستوى B1 واجتز اختبار B1 بدرجة 70% على الأقل.'
-                  : 'لفتح مستوى B2، أتقن 12 جملة من مستوى B1+ واجتز اختبار B1+ بدرجة 75% على الأقل.'}
+                {levelFilter === 'B1'
+                  ? 'لفتح مستوى B1، أتقن 12 جملة من مستوى A2 واجتز اختبار A2 بدرجة 70% على الأقل.'
+                  : levelFilter === 'B1+'
+                    ? 'لفتح مستوى B1+، أتقن 12 جملة من مستوى B1 واجتز اختبار B1 بدرجة 70% على الأقل.'
+                    : 'لفتح مستوى B2، أتقن 12 جملة من مستوى B1+ واجتز اختبار B1+ بدرجة 75% على الأقل.'}
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => onStartLevelCheck(levelFilter === 'B1+' ? 'B1' : 'B1+')}
+            onClick={() =>
+              onStartLevelCheck(
+                levelFilter === 'B1' ? 'A2' : levelFilter === 'B1+' ? 'B1' : 'B1+'
+              )
+            }
             className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-700 text-white hover:bg-amber-800 whitespace-nowrap shrink-0 transition-colors"
           >
             إجراء الاختبار المطلوب
@@ -246,27 +310,119 @@ export function LibraryView({
       )}
 
       {/* Result count */}
-      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span className="font-mono-num">عرض {Math.min(visibleCount, filtered.length)} من {filtered.length} جملة</span>
-        {(query || selectedUnitId !== 'all' || levelFilter !== 'all' || structureFilter !== 'all' || statusFilter !== 'all') && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              onChangeUnit('all');
-              setLevelFilter('all');
-              setStructureFilter('all');
-              setStatusFilter('all');
-            }}
-            className="text-[#0D6E6E] dark:text-[#2DD4BF] hover:underline font-medium"
-          >
-            مسح الفلاتر
-          </button>
-        )}
-      </div>
+      {viewMode === 'list' && (
+        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-mono-num">عرض {Math.min(visibleCount, filtered.length)} من {filtered.length} جملة</span>
+          {(query || selectedUnitId !== 'all' || levelFilter !== 'all' || structureFilter !== 'all' || statusFilter !== 'all') && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                onChangeUnit('all');
+                setLevelFilter('all');
+                setStructureFilter('all');
+                setStatusFilter('all');
+              }}
+              className="text-[#0D6E6E] dark:text-[#2DD4BF] hover:underline font-medium"
+            >
+              مسح الفلاتر
+            </button>
+          )}
+        </div>
+      )}
 
-      {/* Expression cards list */}
-      {filtered.length === 0 ? (
+      {/* Batched 50 x 10 Story-Checkpoint View */}
+      {viewMode === 'batches' ? (
+        <div className="space-y-8">
+          {filteredStories.slice(0, visibleBatches).map((story) => {
+            const batchExprs = story.expressionIds
+              .map((id) => EXPRESSION_MAP[id])
+              .filter((e): e is Expression => Boolean(e));
+            const batchLearned = batchExprs.filter((e) => learnedSet.has(e.id)).length;
+            const storyDone = progress.completedStoryIds.includes(story.id);
+
+            return (
+              <section key={story.id} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="font-mono-num text-[#0D6E6E] dark:text-[#2DD4BF]">
+                      المجموعة {String(story.number).padStart(2, '0')}
+                    </span>
+                    <span className="text-slate-400" aria-hidden="true">·</span>
+                    <span dir="ltr" className="font-en text-xs text-slate-500 dark:text-slate-400">
+                      {story.level}
+                    </span>
+                  </div>
+                  <span className="font-mono-num text-xs text-slate-500 dark:text-slate-400">
+                    {batchLearned} / {batchExprs.length} متعلَّمة
+                  </span>
+                </div>
+
+                <div className="space-y-4">
+                  {batchExprs.map((expr) => (
+                    <ExpressionCard
+                      key={expr.id}
+                      expression={expr}
+                      accent={progress.accent}
+                      isLearned={learnedSet.has(expr.id)}
+                      isFavorite={favoriteSet.has(expr.id)}
+                      needsReview={reviewSet.has(expr.id)}
+                      onToggleLearned={onToggleLearned}
+                      onToggleFavorite={onToggleFavorite}
+                      onToggleReview={onToggleReview}
+                      defaultExpanded={false}
+                    />
+                  ))}
+                </div>
+
+                {/* Story checkpoint right after every 10 expressions */}
+                <div className="rounded-xl border border-[#0D6E6E]/35 dark:border-[#2DD4BF]/35 bg-[#0D6E6E]/5 dark:bg-[#2DD4BF]/8 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <BookOpenText className="w-5 h-5 text-[#0D6E6E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#0D6E6E] dark:text-[#2DD4BF] font-semibold">
+                        <span>نقطة قراءة القصة #{story.number}</span>
+                        {storyDone && (
+                          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            مكتملة
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                        {story.titleAr}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                        اقرأ قصة واقعية توظّف التعبيرات العشرة أعلاه في سياق طبيعي متصل مع اختبار فهم سريع.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenStory(story.id)}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0D6E6E] dark:bg-[#2DD4BF] text-white dark:text-slate-950 whitespace-nowrap shrink-0 hover:opacity-90"
+                  >
+                    <span>افتح القصة</span>
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </section>
+            );
+          })}
+
+          {visibleBatches < filteredStories.length && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleBatches((prev) => prev + 5)}
+                className="px-6 py-2.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                عرض 5 مجموعات أخرى ({filteredStories.length - visibleBatches} متبقية)
+              </button>
+            </div>
+          )}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
             لا توجد نتائج مطابقة للبحث الحالي
@@ -294,7 +450,7 @@ export function LibraryView({
         </div>
       )}
 
-      {visibleCount < filtered.length && (
+      {viewMode === 'list' && visibleCount < filtered.length && (
         <div className="flex justify-center pt-2">
           <button
             type="button"

@@ -721,4 +721,322 @@ export const CONVERSATIONS: Conversation[] = [
       },
     ],
   },
+  {
+    id: 'conv-new-neighbors',
+    titleEn: 'Welcoming a Neighbor Next Door',
+    titleAr: 'الترحيب بجار جديد في الحي',
+    unitId: 'social-situations',
+    level: 'B1',
+    situationAr: 'جار جديد يطرق الباب للتعارف بعد انتقاله للمبنى في نهاية الأسبوع.',
+    participants: ['Mona', 'Daniel'],
+    lines: [
+      {
+        id: 'c7-l1',
+        speaker: 'Mona',
+        speakerRole: 'Neighbor',
+        english: "Make yourself at home — I'll put the kettle on in a second.",
+        arabic: 'اعتبر البيت بيتك — سأضع الإبريق على النار في ثانية.',
+        highlights: [
+          {
+            phrase: 'Make yourself at home',
+            meaningAr: 'اعتبر البيت بيتك',
+            explanationAr: 'عبارة ترحيب دافئة جداً تجعل الضيف يرتاح فوراً.',
+          },
+        ],
+      },
+      {
+        id: 'c7-l2',
+        speaker: 'Daniel',
+        speakerRole: 'New Resident',
+        english: "Thanks for having us over! We're still settling in, though everyone has been so warm.",
+        arabic: 'شكراً لاستضافتنا! ما زلنا نستقر، لكن الجميع كان ودوداً للغاية.',
+        highlights: [
+          {
+            phrase: 'settling in',
+            meaningAr: 'التأقلم والاستقرار',
+            explanationAr: 'تُستخدم عند الانتقال لمنزل جديد أو وظيفة جديدة.',
+          },
+        ],
+      },
+      {
+        id: 'c7-l3',
+        speaker: 'Mona',
+        speakerRole: 'Neighbor',
+        english: "I'm terrible with names, so remind me again which floor you're on — and don't be a stranger!",
+        arabic: 'أنا سيئة في تذكر الأسماء، فذكّرني في أي طابق تسكن — ولا تغب عن الزيارة!',
+        highlights: [
+          {
+            phrase: "don't be a stranger",
+            meaningAr: 'لا تنقطع / تواصل دائماً',
+            explanationAr: 'دعوة لطيفة للاستمرار في اللقاءات الودية.',
+          },
+        ],
+      },
+    ],
+    quiz: [
+      {
+        id: 'c7-q1',
+        questionAr: 'ماذا تقصد منى بقولها "don\'t be a stranger"؟',
+        options: ['ابتعد عن المبنى', 'لا تنقطع وتواصل معنا دائماً', 'لا أعرف اسمك', 'أغلق الباب'],
+        correctIndex: 1,
+        explanationAr: 'تعبير اجتماعي دافئ يشجع الشخص على الزيارة والتواصل باستمرار.',
+      },
+      {
+        id: 'c7-q2',
+        questionAr: 'ما معنى "settling in" في حديث دانيال؟',
+        options: ['الرحيل سريعاً', 'التأقلم والاستقرار في المكان الجديد', 'دفع الفواتير', 'إعادة الطلاء'],
+        correctIndex: 1,
+        explanationAr: 'settling in تصف فترة التكيف والاستقرار بعد الانتقال.',
+      },
+    ],
+  },
+  {
+    id: 'conv-mixed-feelings',
+    titleEn: 'Talking Through a Big Change',
+    titleAr: 'الحديث بصراحة حول قرار كبير',
+    unitId: 'feelings-reactions',
+    level: 'B1+',
+    situationAr: 'صديقتان تناقشان مشاعر التردد والحماس قبل قبول وظيفة في مدينة أخرى.',
+    participants: ['Rana', 'Claire'],
+    lines: [
+      {
+        id: 'c8-l1',
+        speaker: 'Rana',
+        speakerRole: 'Architect',
+        english: "Honestly, I have mixed emotions about leaving — I'm genuinely happy about the offer, yet starting fresh feels scary.",
+        arabic: 'بصراحة، لدي مشاعر متضاربة بشأن المغادرة — أنا سعيدة حقاً بالعرض، لكن البدء من جديد يبدو مخيفاً.',
+        highlights: [
+          {
+            phrase: 'mixed emotions',
+            meaningAr: 'مشاعر متضاربة',
+            explanationAr: 'تعبير دقيق لوجود حماس وتردد في الوقت نفسه.',
+          },
+        ],
+      },
+      {
+        id: 'c8-l2',
+        speaker: 'Claire',
+        speakerRole: 'Close Friend',
+        english: "Take a step back and remember how hard you worked. It's completely natural to feel out of your comfort zone.",
+        arabic: 'تراجعي خطوة للوراء وتذكري كم اجتهدتِ. من الطبيعي تماماً أن تشعري أنك خارج منطقة راحتك.',
+        highlights: [
+          {
+            phrase: 'out of your comfort zone',
+            meaningAr: 'خارج منطقة راحتك',
+            explanationAr: 'تصف التجارب الجديدة التي تتحدى عاداتك المألوفة.',
+          },
+        ],
+      },
+      {
+        id: 'c8-l3',
+        speaker: 'Rana',
+        speakerRole: 'Architect',
+        english: "That really lifted my spirits — thank you for lending a listening ear tonight.",
+        arabic: 'هذا رفع معنوياتي حقاً — شكراً لمنحي أذناً صاغية الليلة.',
+        highlights: [
+          {
+            phrase: 'lifted my spirits',
+            meaningAr: 'رفع معنوياتي',
+            explanationAr: 'تُقال عند تحسّن المزاج بعد حديث مطمئن.',
+          },
+        ],
+      },
+    ],
+    quiz: [
+      {
+        id: 'c8-q1',
+        questionAr: 'ما المعنى الأدق لعبارة "lifted my spirits"؟',
+        options: ['أشعرتني بالتعب', 'رفعت معنوياتي وحسّنت مزاجي', 'ذكّرتني بالموعد', 'أخافتني من السفر'],
+        correctIndex: 1,
+        explanationAr: 'lift someone’s spirits تعني إدخال البهجة والأمل للنفس.',
+      },
+      {
+        id: 'c8-q2',
+        questionAr: 'أي عبارة استُخدمت لوصف الشعور بتحدي العادات المألوفة؟',
+        options: ['mixed emotions', 'out of your comfort zone', 'listening ear', 'starting fresh'],
+        correctIndex: 1,
+        explanationAr: 'out of your comfort zone تشير لتجربة جديدة تدفعك للنمو.',
+      },
+    ],
+  },
+  {
+    id: 'conv-a2-cafe-order',
+    titleEn: 'Ordering Breakfast at a Café',
+    titleAr: 'طلب الفطور في المقهى',
+    unitId: 'shopping-services',
+    level: 'A2',
+    situationAr: 'يدخل زائر إلى مقهى صباحي لطلب قهوة وشطيرة والسؤال عن السعر وطريقة الدفع.',
+    participants: ['Lina', 'Sam'],
+    lines: [
+      {
+        id: 'ca1-l1',
+        speaker: 'Sam',
+        speakerRole: 'Barista',
+        english: 'Good morning! What can I get for you today?',
+        arabic: 'صباح الخير! ماذا يمكنني أن أقدم لك اليوم؟',
+        highlights: [
+          {
+            phrase: 'What can I get for you',
+            meaningAr: 'ماذا أستطيع أن أطلب/أحضر لك؟',
+            explanationAr: 'أكثر سؤال طبيعي ومهذب من النادل أو الموظف في المقاهي.',
+          },
+        ],
+      },
+      {
+        id: 'ca1-l2',
+        speaker: 'Lina',
+        speakerRole: 'Customer',
+        english: 'Hi! Can I have a medium coffee to go without sugar, please?',
+        arabic: 'مرحباً! هل يمكنني الحصول على قهوة متوسطة سفري بدون سكر من فضلك؟',
+        highlights: [
+          {
+            phrase: 'to go',
+            meaningAr: 'سفري / للأخذ للخارج',
+            explanationAr: 'عبارة يومية شائعة عند طلب الطعام أو الشراب لأخذه معك.',
+          },
+        ],
+      },
+      {
+        id: 'ca1-l3',
+        speaker: 'Sam',
+        speakerRole: 'Barista',
+        english: 'Of course. Would you like anything to eat with that?',
+        arabic: 'بالتأكيد. هل ترغبين في أي شيء لتتناوليه معها؟',
+        highlights: [
+          {
+            phrase: 'Would you like',
+            meaningAr: 'هل ترغب في',
+            explanationAr: 'صياغة مهذبة جداً للعرض والطلب في المواقف اليومية.',
+          },
+        ],
+      },
+      {
+        id: 'ca1-l4',
+        speaker: 'Lina',
+        speakerRole: 'Customer',
+        english: 'Yes, one cheese sandwich please. Can I pay with a credit card?',
+        arabic: 'نعم، شطيرة جبن واحدة من فضلك. هل يمكنني الدفع ببطاقة ائتمان؟',
+        highlights: [
+          {
+            phrase: 'credit card',
+            meaningAr: 'بطاقة ائتمان',
+            explanationAr: 'تُستخدم للسؤال عن طريقة الدفع المفضلة في المتاجر.',
+          },
+        ],
+      },
+      {
+        id: 'ca1-l5',
+        speaker: 'Sam',
+        speakerRole: 'Barista',
+        english: 'Yes, no problem at all. Here is your receipt — have a great morning!',
+        arabic: 'نعم، لا مشكلة إطلاقاً. تفضلي الإيصال — أتمنى لك صباحاً جميلاً!',
+        highlights: [
+          {
+            phrase: 'receipt',
+            meaningAr: 'إيصال الدفع',
+            explanationAr: 'الورقة التي توضح قيمة ما دفعته وتحفظ حقك عند الحاجة.',
+          },
+        ],
+      },
+    ],
+    quiz: [
+      {
+        id: 'ca1-q1',
+        questionAr: 'ماذا تعني عبارة "coffee to go"؟',
+        options: ['قهوة ساخنة جداً', 'قهوة سفري للأخذ للخارج', 'قهوة بدون حليب', 'قهوة كبيرة الحجم'],
+        correctIndex: 1,
+        explanationAr: 'to go تعني أنك ستأخذ الطلب معك خارج المقهى.',
+      },
+      {
+        id: 'ca1-q2',
+        questionAr: 'ما هي الكلمة التي تعني "إيصال الدفع"؟',
+        options: ['menu', 'budget', 'receipt', 'discount'],
+        correctIndex: 2,
+        explanationAr: 'receipt هو الإيصال أو الفاتورة التي تحصل عليها بعد الدفع.',
+      },
+    ],
+  },
+  {
+    id: 'conv-a2-weekend-plan',
+    titleEn: 'Planning a Simple Weekend Trip',
+    titleAr: 'التخطيط لرحلة بسيطة في العطلة',
+    unitId: 'making-plans',
+    level: 'A2',
+    situationAr: 'صديقان يتفقان على موعد الذهاب إلى الحديقة أو المدينة المجاورة يوم السبت.',
+    participants: ['Omar', 'Maya'],
+    lines: [
+      {
+        id: 'ca2-l1',
+        speaker: 'Omar',
+        speakerRole: 'Friend',
+        english: 'Are you free this Saturday morning to visit the lake?',
+        arabic: 'هل أنتِ متفرغة صباح هذا السبت لزيارة البحيرة؟',
+        highlights: [
+          {
+            phrase: 'Are you free',
+            meaningAr: 'هل أنت متفرغ؟',
+            explanationAr: 'طريقة مباشرة ومهذبة للسؤال عن وقت الفراغ قبل اقتراح خطة.',
+          },
+        ],
+      },
+      {
+        id: 'ca2-l2',
+        speaker: 'Maya',
+        speakerRole: 'Friend',
+        english: 'Yes, that sounds great! What time should we meet at the station?',
+        arabic: 'نعم، يبدو ذلك رائعاً! في أي وقت يجب أن نلتقي في المحطة؟',
+        highlights: [
+          {
+            phrase: 'that sounds great',
+            meaningAr: 'يبدو ذلك رائعاً',
+            explanationAr: 'رد حماسي ولطيف للموافقة على اقتراح.',
+          },
+        ],
+      },
+      {
+        id: 'ca2-l3',
+        speaker: 'Omar',
+        speakerRole: 'Friend',
+        english: 'Let us meet at nine o’clock, and please bring a light jacket just in case it gets cold.',
+        arabic: 'لنلتقِ الساعة التاسعة، ويرجى إحضار سترة خفيفة تحسباً لأن يبرد الطقس.',
+        highlights: [
+          {
+            phrase: 'just in case',
+            meaningAr: 'تحسباً / احتياطاً',
+            explanationAr: 'تُستخدم عند أخذ خطوة احتياطية قبل حدوث أمر محتمل.',
+          },
+        ],
+      },
+      {
+        id: 'ca2-l4',
+        speaker: 'Maya',
+        speakerRole: 'Friend',
+        english: 'Good idea! I will buy the train tickets online tonight and text you.',
+        arabic: 'فكرة جيدة! سأشتري تذاكر القطار عبر الإنترنت الليلة وأراسلك.',
+        highlights: [
+          {
+            phrase: 'text you',
+            meaningAr: 'سأرسل لك رسالة نصية',
+            explanationAr: 'الفعل text شائع جداً في الإنجليزية اليومية بمعنى يراسل.',
+          },
+        ],
+      },
+    ],
+    quiz: [
+      {
+        id: 'ca2-q1',
+        questionAr: 'ماذا تعني عبارة "just in case it gets cold"؟',
+        options: ['لأن الجو حار دائماً', 'تحسباً لأن يصبح الطقس بارداً', 'بعد أن ينتهي الشتاء', 'لأن القطار تأخر'],
+        correctIndex: 1,
+        explanationAr: 'just in case تعني الاحتياط لأمر قد يحدث لاحقاً.',
+      },
+      {
+        id: 'ca2-q2',
+        questionAr: 'أي جملة استُخدمت للسؤال عن التفرغ؟',
+        options: ['Are you free this Saturday morning?', 'Good idea!', 'What can I get?', 'I will text you.'],
+        correctIndex: 0,
+        explanationAr: 'Are you free تُستخدم للسؤال بلباقة إن كان لدى الشخص وقت متاح.',
+      },
+    ],
+  },
 ];

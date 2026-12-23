@@ -1,4 +1,4 @@
-export type Level = 'B1' | 'B1+' | 'B2';
+export type Level = 'A2' | 'B1' | 'B1+' | 'B2';
 
 export type StructureType =
   | 'Complex Sentence'
@@ -7,6 +7,44 @@ export type StructureType =
   | 'Phrasal Verb in Context'
   | 'Common Collocation'
   | 'Natural Spoken Expression';
+
+export type VisualSceneKey =
+  | 'phone-call'
+  | 'coffee-catchup'
+  | 'clock-schedule'
+  | 'office-meeting'
+  | 'laptop-work'
+  | 'agreement-handshake'
+  | 'balance-opinion'
+  | 'road-decision'
+  | 'compass-direction'
+  | 'umbrella-backup'
+  | 'puzzle-solution'
+  | 'lightbulb-idea'
+  | 'magnifying-detail'
+  | 'calendar-plan'
+  | 'travel-map'
+  | 'shopping-bag'
+  | 'receipt-refund'
+  | 'gift-package'
+  | 'message-envelope'
+  | 'group-friends'
+  | 'door-welcome'
+  | 'sun-relief'
+  | 'cloud-stress'
+  | 'spark-joy'
+  | 'book-explain'
+  | 'stairs-progress'
+  | 'hourglass-wait'
+  | 'bridge-compromise'
+  | 'wrench-repair'
+  | 'target-goal'
+  | 'home-cozy'
+  | 'dinner-table'
+  | 'shield-trust'
+  | 'headphones-listen'
+  | 'flag-milestone'
+  | 'leaf-calm';
 
 export interface KeyPhrase {
   phrase: string;
@@ -25,6 +63,12 @@ export interface Expression {
   keyPhrases: KeyPhrase[];
   extraExampleEn: string;
   extraExampleAr: string;
+  secondExampleEn?: string;
+  secondExampleAr?: string;
+  /** Semantic visual scene linked to the meaning of this expression */
+  visualKey?: VisualSceneKey;
+  /** Short Arabic visual cue shown for accessibility / captioning */
+  visualHintAr?: string;
   /** Optional future MP3/WAV file URL. Falls back seamlessly to Web Speech API. */
   audioUrl?: string;
   /** Optional flag for user-added custom expressions stored in LocalStorage */
@@ -77,6 +121,31 @@ export interface Conversation {
   quiz: DialogueQuizQuestion[];
 }
 
+export interface StoryQuizQuestion {
+  id: string;
+  questionAr: string;
+  options: string[];
+  correctIndex: number;
+  explanationAr: string;
+}
+
+export interface StoryParagraph {
+  english: string;
+  arabic: string;
+}
+
+export interface Story {
+  id: string;
+  number: number; // 1..70
+  level: Level;
+  titleEn: string;
+  titleAr: string;
+  settingAr: string;
+  expressionIds: string[]; // exact 10 expression IDs
+  paragraphs: StoryParagraph[];
+  quiz: StoryQuizQuestion[];
+}
+
 export type ExerciseType =
   | 'complete'
   | 'choose'
@@ -84,12 +153,13 @@ export type ExerciseType =
   | 'situation'
   | 'translate'
   | 'listening'
-  | 'conversation';
+  | 'conversation'
+  | 'image-match';
 
 export interface QuizAttempt {
   id: string;
   date: string; // ISO
-  type: ExerciseType | 'level-check' | 'conversation-quiz';
+  type: ExerciseType | 'level-check' | 'conversation-quiz' | 'story-quiz';
   labelAr: string;
   level?: Level;
   unitId?: string;
@@ -104,9 +174,11 @@ export interface DailyActivity {
   learned: number;
   quizzes: number;
   conversations: number;
+  stories?: number;
 }
 
 export interface LevelUnlockState {
+  A2: boolean;
   B1: boolean;
   'B1+': boolean;
   B2: boolean;
@@ -117,7 +189,9 @@ export interface LearningProgress {
   favoriteIds: string[];
   reviewIds: string[];
   completedConversationIds: string[];
+  completedStoryIds: string[];
   conversationQuizBest: Record<string, number>;
+  storyQuizBest: Record<string, number>;
   quizHistory: QuizAttempt[];
   dailyLog: Record<string, DailyActivity>;
   levelUnlocked: LevelUnlockState;
@@ -129,6 +203,7 @@ export interface LearningProgress {
 export type AppView =
   | 'dashboard'
   | 'library'
+  | 'stories'
   | 'practice'
   | 'conversations'
   | 'saved';

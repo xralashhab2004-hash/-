@@ -9,7 +9,9 @@ import {
 } from '@/src/components/PracticeView';
 import { SavedView } from '@/src/components/SavedView';
 import { Sidebar } from '@/src/components/Sidebar';
+import { StoriesView } from '@/src/components/StoriesView';
 import { BUILTIN_EXPRESSIONS } from '@/src/data/expressions';
+import { STORIES } from '@/src/data/stories';
 import {
   appendQuizAttempt,
   bumpDailyActivity,
@@ -30,6 +32,7 @@ export default function App() {
   const [progress, setProgress] = useState<LearningProgress>(() => loadProgress());
   const [activeView, setActiveView] = useState<AppView>('dashboard');
   const [selectedUnitId, setSelectedUnitId] = useState<string>('all');
+  const [selectedStoryId, setSelectedStoryId] = useState<string | null>(STORIES[0].id);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [pendingPractice, setPendingPractice] = useState<ActivePracticeConfig | null>(null);
@@ -85,7 +88,10 @@ export default function App() {
         dailyLog: nextDaily,
       };
       const eligibility = computeLevelEligibility(updated, allExpressions);
-      if (!prev.levelUnlocked['B1+'] && eligibility.b1PlusEligible) {
+      if (!prev.levelUnlocked.B1 && eligibility.b1Eligible) {
+        updated.levelUnlocked = { ...updated.levelUnlocked, B1: true };
+        showNotice('تهانينا! تم فتح مستوى B1 تلقائياً.');
+      } else if (!prev.levelUnlocked['B1+'] && eligibility.b1PlusEligible) {
         updated.levelUnlocked = { ...updated.levelUnlocked, 'B1+': true };
         showNotice('تهانينا! تم فتح مستوى B1+ تلقائياً.');
       } else if (!prev.levelUnlocked.B2 && eligibility.b2Eligible) {
@@ -151,6 +157,7 @@ export default function App() {
     missedExpressionIds: string[];
   }) => {
     setProgress((prev) => {
+      const wasUnlockedB1 = prev.levelUnlocked.B1;
       const wasUnlockedB1Plus = prev.levelUnlocked['B1+'];
       const wasUnlockedB2 = prev.levelUnlocked.B2;
       const nextReviewSet = new Set([...prev.reviewIds, ...result.missedExpressionIds]);
@@ -173,7 +180,9 @@ export default function App() {
         allExpressions
       );
 
-      if (!wasUnlockedB1Plus && next.levelUnlocked['B1+']) {
+      if (!wasUnlockedB1 && next.levelUnlocked.B1) {
+        showNotice('رائع! استوفيت الشروط وتم فتح مستوى B1 بنجاح.');
+      } else if (!wasUnlockedB1Plus && next.levelUnlocked['B1+']) {
         showNotice('رائع! استوفيت الشروط وتم فتح مستوى B1+ بنجاح.');
       } else if (!wasUnlockedB2 && next.levelUnlocked.B2) {
         showNotice('رائع! استوفيت الشروط وتم فتح مستوى B2 بنجاح.');
@@ -222,6 +231,51 @@ export default function App() {
     showNotice('تم حفظ نتيجة اختبار المحادثة في سجلك.');
   };
 
+  const handleCompleteStoryQuiz = (result: {
+    storyId: string;
+    titleAr: string;
+    score: number;
+    total: number;
+    percentage: number;
+    passed: boolean;
+  }) => {
+    setProgress((prev) => {
+      const prevBest = prev.storyQuizBest[result.storyId] ?? 0;
+      const nextCompleted = prev.completedStoryIds.includes(result.storyId)
+        ? prev.completedStoryIds
+        : [...prev.completedStoryIds, result.storyId];
+
+      const withStory = {
+        ...prev,
+        completedStoryIds: nextCompleted,
+        storyQuizBest: {
+          ...prev.storyQuizBest,
+          [result.storyId]: Math.max(prevBest, result.percentage),
+        },
+        dailyLog: bumpDailyActivity(prev.dailyLog, 'stories', 1),
+      };
+
+      return appendQuizAttempt(
+        withStory,
+        {
+          type: 'story-quiz',
+          labelAr: result.titleAr,
+          score: result.score,
+          total: result.total,
+          percentage: result.percentage,
+          passed: result.passed,
+        },
+        allExpressions
+      );
+    });
+    showNotice('تم تسجيل إتمام القصة وحفظ نتيجتك في السجل.');
+  };
+
+  const handleOpenStory = (storyId: string) => {
+    setSelectedStoryId(storyId);
+    setActiveView('stories');
+  };
+
   const handleStartLevelCheck = (level: Level) => {
     setPendingPractice({
       type: 'level-check',
@@ -256,6 +310,8 @@ export default function App() {
         onChangeAccent={(accent) => setProgress((prev) => ({ ...prev, accent }))}
         learnedCount={progress.learnedIds.length}
         totalCount={allExpressions.length}
+        completedStoriesCount={progress.completedStoryIds.length}
+        totalStoriesCount={STORIES.length}
         favoriteCount={progress.favoriteIds.length}
         reviewCount={progress.reviewIds.length}
         mobileOpen={mobileMenuOpen}
@@ -301,6 +357,18 @@ export default function App() {
               onDeleteCustom={handleDeleteCustomExpression}
               onOpenAddModal={() => setAddModalOpen(true)}
               onStartLevelCheck={handleStartLevelCheck}
+              onOpenStory={handleOpenStory}
+            />
+          )}
+
+          {activeView === 'stories' && (
+            <StoriesView
+              progress={progress}
+              selectedStoryId={selectedStoryId}
+              onSelectStoryId={setSelectedStoryId}
+              onCompleteStoryQuiz={handleCompleteStoryQuiz}
+              onPracticeStoryExpressions={handleQuizSubset}
+              onToggleLearned={handleToggleLearned}
             />
           )}
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { STRUCTURE_LABELS_AR, STRUCTURE_TYPES } from '@/src/data/expressions';
 import { UNITS } from '@/src/data/units';
+import { resolveVisualKey } from '@/src/data/visualThemes';
 import type { Expression, Level, StructureType } from '@/src/types/learning';
 
 interface AddExpressionModalProps {
@@ -21,6 +22,8 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
   const [keyPhraseAr, setKeyPhraseAr] = useState('');
   const [extraExampleEn, setExtraExampleEn] = useState('');
   const [extraExampleAr, setExtraExampleAr] = useState('');
+  const [secondExampleEn, setSecondExampleEn] = useState('');
+  const [secondExampleAr, setSecondExampleAr] = useState('');
   const [error, setError] = useState('');
 
   if (!open) return null;
@@ -32,6 +35,10 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
       return;
     }
 
+    const keyPhrases =
+      keyPhraseEn.trim() && keyPhraseAr.trim()
+        ? [{ phrase: keyPhraseEn.trim(), meaningAr: keyPhraseAr.trim() }]
+        : [];
     const newExpr: Expression = {
       id: `custom-${Date.now()}`,
       unitId,
@@ -40,12 +47,17 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
       english: english.trim(),
       arabic: arabic.trim(),
       explanationAr: explanationAr.trim(),
-      keyPhrases:
-        keyPhraseEn.trim() && keyPhraseAr.trim()
-          ? [{ phrase: keyPhraseEn.trim(), meaningAr: keyPhraseAr.trim() }]
-          : [],
+      keyPhrases,
       extraExampleEn: extraExampleEn.trim() || english.trim(),
       extraExampleAr: extraExampleAr.trim() || arabic.trim(),
+      secondExampleEn: secondExampleEn.trim() || undefined,
+      secondExampleAr: secondExampleAr.trim() || undefined,
+      visualKey: resolveVisualKey({
+        id: 'custom',
+        unitId,
+        english: english.trim(),
+        keyPhrases,
+      }),
       isCustom: true,
     };
 
@@ -57,6 +69,8 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
     setKeyPhraseAr('');
     setExtraExampleEn('');
     setExtraExampleAr('');
+    setSecondExampleEn('');
+    setSecondExampleAr('');
     setError('');
     onClose();
   };
@@ -120,6 +134,7 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
                 onChange={(e) => setLevel(e.target.value as Level)}
                 className="w-full px-3 py-2 text-xs font-en rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0D6E6E] dark:focus:ring-[#2DD4BF]"
               >
+                <option value="A2">A2</option>
                 <option value="B1">B1</option>
                 <option value="B1+">B1+</option>
                 <option value="B2">B2</option>
@@ -215,7 +230,7 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                مثال إضافي (اختياري - EN)
+                مثال إضافي 1 (اختياري - EN)
               </label>
               <input
                 type="text"
@@ -228,13 +243,41 @@ export function AddExpressionModal({ open, onClose, onSave }: AddExpressionModal
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                ترجمة المثال الإضافي (AR)
+                ترجمة المثال 1 (AR)
               </label>
               <input
                 type="text"
                 value={extraExampleAr}
                 onChange={(e) => setExtraExampleAr(e.target.value)}
                 placeholder="كنا على وشك بدء الاجتماع."
+                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0D6E6E] dark:focus:ring-[#2DD4BF]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                مثال إضافي 2 (اختياري - EN)
+              </label>
+              <input
+                type="text"
+                dir="ltr"
+                value={secondExampleEn}
+                onChange={(e) => setSecondExampleEn(e.target.value)}
+                placeholder="She was about to send the message."
+                className="w-full px-3 py-2 text-sm font-en rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0D6E6E] dark:focus:ring-[#2DD4BF]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                ترجمة المثال 2 (AR)
+              </label>
+              <input
+                type="text"
+                value={secondExampleAr}
+                onChange={(e) => setSecondExampleAr(e.target.value)}
+                placeholder="كانت على وشك إرسال الرسالة."
                 className="w-full px-3 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0D6E6E] dark:focus:ring-[#2DD4BF]"
               />
             </div>

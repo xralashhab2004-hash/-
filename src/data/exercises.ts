@@ -1,4 +1,5 @@
-import type { ExerciseType, Expression, Level } from '@/src/types/learning';
+import { resolveVisualKey, VISUAL_THEMES } from '@/src/data/visualThemes';
+import type { ExerciseType, Expression, Level, VisualSceneKey } from '@/src/types/learning';
 
 export interface CompleteItem {
   kind: 'complete';
@@ -81,6 +82,19 @@ export interface ConversationBlankItem {
   explanationAr: string;
 }
 
+export interface ImageMatchItem {
+  kind: 'image-match';
+  id: string;
+  expressionId: string;
+  level: Level;
+  visualKey: VisualSceneKey;
+  sceneLabelAr: string;
+  arabicHint: string;
+  options: string[];
+  correctIndex: number;
+  explanationAr: string;
+}
+
 export type ExerciseItem =
   | CompleteItem
   | ChooseItem
@@ -88,7 +102,8 @@ export type ExerciseItem =
   | SituationItem
   | TranslateItem
   | ListeningItem
-  | ConversationBlankItem;
+  | ConversationBlankItem
+  | ImageMatchItem;
 
 export const EXERCISE_TYPES_META: {
   id: ExerciseType;
@@ -104,7 +119,7 @@ export const EXERCISE_TYPES_META: {
   },
   {
     id: 'choose',
-    titleEn: 'Choose the Correct Expression',
+    titleEn: 'Choose the Expression',
     titleAr: 'اختر التعبير الصحيح',
     descriptionAr: 'طابق المعنى العربي بأدق تعبير إنجليزي شائع بين المتحدثين الأصليين.',
   },
@@ -131,6 +146,12 @@ export const EXERCISE_TYPES_META: {
     titleEn: 'Listening Challenge',
     titleAr: 'تحدي الاستماع',
     descriptionAr: 'استمع إلى الجملة بالسرعة الطبيعية أو البطيئة ثم اكتب ما سمعته.',
+  },
+  {
+    id: 'image-match',
+    titleEn: 'Visual Expression Match',
+    titleAr: 'ربط الصور بالتعبيرات',
+    descriptionAr: 'تأمّل المشهد التوضيحي واربطه بالتعبير الإنجليزي الأدق الذي يعكس معناه.',
   },
   {
     id: 'conversation',
@@ -426,6 +447,8 @@ export function buildExerciseSession(
       return selected.map((expr) => makeTranslateItem(expr));
     case 'listening':
       return selected.map((expr) => makeListeningItem(expr));
+    case 'image-match':
+      return makeImageMatchSession(pool, count);
     case 'conversation': {
       const matching = CURATED_CONVERSATION_BLANKS.filter((c) =>
         pool.some((p) => p.id === c.expressionId)
@@ -434,6 +457,55 @@ export function buildExerciseSession(
       return shuffle(source).slice(0, Math.min(count, source.length));
     }
   }
+}
+
+function makeImageMatchSession(pool: Expression[], count: number): ImageMatchItem[] {
+  // Ensure every question in a visual match session has a DISTINCT scene visualKey
+  const shuffled = shuffle(pool);
+  const picked: Expression[] = [];
+  const usedScenes = new Set<VisualSceneKey>();
+  for (const expr of shuffled) {
+    const key = resolveVisualKey(expr);
+    if (!usedScenes.has(key)) {
+      usedScenes.add(key);
+      picked.push(expr);
+    }
+    if (picked.length >= count) break;
+  }
+  const finalPicked = picked.length >= 3 ? picked : shuffled.slice(0, Math.min(count, shuffled.length));
+
+  return finalPicked.map((expr) => {
+    const key = resolveVisualKey(expr);
+    const sameScene = new Set<string>([key]);
+    const distractors: Expression[] = [];
+    for (const candidate of shuffle(pool)) {
+      if (candidate.id === expr.id) continue;
+      const cKey = resolveVisualKey(candidate);
+      if (!sameScene.has(cKey)) {
+        sameScene.add(cKey);
+        distractors.push(candidate);
+      }
+      if (distractors.length === 3) break;
+    }
+    while (distractors.length < 3 && pool.length > distractors.length + 1) {
+      const next = shuffle(pool).find((p) => p.id !== expr.id && !distractors.some((d) => d.id === p.id));
+      if (!next) break;
+      distractors.push(next);
+    }
+    const options = shuffle([expr.english, ...distractors.map((d) => d.english)]);
+    return {
+      kind: 'image-match',
+      id: `img_${expr.id}`,
+      expressionId: expr.id,
+      level: expr.level,
+      visualKey: key,
+      sceneLabelAr: VISUAL_THEMES[key].labelAr,
+      arabicHint: expr.arabic,
+      options,
+      correctIndex: options.indexOf(expr.english),
+      explanationAr: expr.explanationAr,
+    };
+  });
 }
 
 function makeCompleteItem(expr: Expression, pool: Expression[]): CompleteItem {

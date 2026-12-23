@@ -2,7 +2,11 @@ import type { DailyActivity, Expression, LearningProgress, Level, QuizAttempt } 
 
 const STORAGE_KEY = 'daily_english_expressions_v1';
 
-export const LEVEL_REQUIREMENTS: Record<'B1+' | 'B2', { prevLevel: Level; minLearned: number; minQuizScore: number }> = {
+export const LEVEL_REQUIREMENTS: Record<
+  'B1' | 'B1+' | 'B2',
+  { prevLevel: Level; minLearned: number; minQuizScore: number }
+> = {
+  B1: { prevLevel: 'A2', minLearned: 12, minQuizScore: 70 },
   'B1+': { prevLevel: 'B1', minLearned: 12, minQuizScore: 70 },
   B2: { prevLevel: 'B1+', minLearned: 12, minQuizScore: 75 },
 };
@@ -21,11 +25,14 @@ export function getDefaultProgress(): LearningProgress {
     favoriteIds: [],
     reviewIds: [],
     completedConversationIds: [],
+    completedStoryIds: [],
     conversationQuizBest: {},
+    storyQuizBest: {},
     quizHistory: [],
     dailyLog: {},
     levelUnlocked: {
-      B1: true,
+      A2: true,
+      B1: false,
       'B1+': false,
       B2: false,
     },
@@ -41,25 +48,46 @@ export function loadProgress(): LearningProgress {
     if (!raw) return getDefaultProgress();
     const parsed = JSON.parse(raw) as Partial<LearningProgress>;
     const defaults = getDefaultProgress();
+    const learnedIds = Array.isArray(parsed.learnedIds) ? parsed.learnedIds : [];
+    const quizHistory = Array.isArray(parsed.quizHistory) ? parsed.quizHistory : [];
+    const completedStoryIds = Array.isArray(parsed.completedStoryIds)
+      ? parsed.completedStoryIds
+      : [];
+    const hasLegacyProgress =
+      learnedIds.length > 0 || quizHistory.length > 0 || completedStoryIds.length > 0;
+    const hadMissingA2Key = parsed.levelUnlocked?.A2 === undefined;
+    const b1Unlocked = Boolean(
+      parsed.levelUnlocked?.B1 ||
+        parsed.levelUnlocked?.['B1+'] ||
+        parsed.levelUnlocked?.B2 ||
+        (hadMissingA2Key && hasLegacyProgress)
+    );
+
     return {
       ...defaults,
       ...parsed,
       levelUnlocked: {
-        B1: true,
+        A2: true,
+        B1: b1Unlocked,
         'B1+': Boolean(parsed.levelUnlocked?.['B1+']),
         B2: Boolean(parsed.levelUnlocked?.B2),
       },
       customExpressions: Array.isArray(parsed.customExpressions) ? parsed.customExpressions : [],
-      quizHistory: Array.isArray(parsed.quizHistory) ? parsed.quizHistory : [],
-      learnedIds: Array.isArray(parsed.learnedIds) ? parsed.learnedIds : [],
+      quizHistory,
+      learnedIds,
       favoriteIds: Array.isArray(parsed.favoriteIds) ? parsed.favoriteIds : [],
       reviewIds: Array.isArray(parsed.reviewIds) ? parsed.reviewIds : [],
       completedConversationIds: Array.isArray(parsed.completedConversationIds)
         ? parsed.completedConversationIds
         : [],
+      completedStoryIds,
       conversationQuizBest:
         parsed.conversationQuizBest && typeof parsed.conversationQuizBest === 'object'
           ? parsed.conversationQuizBest
+          : {},
+      storyQuizBest:
+        parsed.storyQuizBest && typeof parsed.storyQuizBest === 'object'
+          ? parsed.storyQuizBest
           : {},
       dailyLog:
         parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
@@ -79,16 +107,16 @@ export function saveProgress(progress: LearningProgress): void {
 
 export function bumpDailyActivity(
   dailyLog: Record<string, DailyActivity>,
-  field: 'learned' | 'quizzes' | 'conversations',
+  field: 'learned' | 'quizzes' | 'conversations' | 'stories',
   delta = 1
 ): Record<string, DailyActivity> {
   const key = getTodayKey();
-  const current = dailyLog[key] ?? { date: key, learned: 0, quizzes: 0, conversations: 0 };
+  const current = dailyLog[key] ?? { date: key, learned: 0, quizzes: 0, conversations: 0, stories: 0 };
   return {
     ...dailyLog,
     [key]: {
       ...current,
-      [field]: Math.max(0, current[field] + delta),
+      [field]: Math.max(0, (current[field] ?? 0) + delta),
     },
   };
 }
@@ -97,6 +125,10 @@ export function computeLevelEligibility(
   progress: LearningProgress,
   allExpressions: Expression[]
 ): {
+  a2Learned: number;
+  a2Total: number;
+  a2BestQuiz: number;
+  b1Eligible: boolean;
   b1Learned: number;
   b1Total: number;
   b1BestQuiz: number;
@@ -107,9 +139,11 @@ export function computeLevelEligibility(
   b2Eligible: boolean;
 } {
   const learnedSet = new Set(progress.learnedIds);
+  const a2List = allExpressions.filter((e) => e.level === 'A2');
   const b1List = allExpressions.filter((e) => e.level === 'B1');
   const b1PlusList = allExpressions.filter((e) => e.level === 'B1+');
 
+  const a2Learned = a2List.filter((e) => learnedSet.has(e.id)).length;
   const b1Learned = b1List.filter((e) => learnedSet.has(e.id)).length;
   const b1PlusLearned = b1PlusList.filter((e) => learnedSet.has(e.id)).length;
 
@@ -120,10 +154,16 @@ export function computeLevelEligibility(
     return scores.length ? Math.max(...scores) : 0;
   };
 
+  const a2BestQuiz = bestForLevel('A2');
   const b1BestQuiz = bestForLevel('B1');
   const b1PlusBestQuiz = bestForLevel('B1+');
 
+  const b1Eligible =
+    a2Learned >= LEVEL_REQUIREMENTS.B1.minLearned &&
+    a2BestQuiz >= LEVEL_REQUIREMENTS.B1.minQuizScore;
+
   const b1PlusEligible =
+    progress.levelUnlocked.B1 &&
     b1Learned >= LEVEL_REQUIREMENTS['B1+'].minLearned &&
     b1BestQuiz >= LEVEL_REQUIREMENTS['B1+'].minQuizScore;
 
@@ -133,6 +173,10 @@ export function computeLevelEligibility(
     b1PlusBestQuiz >= LEVEL_REQUIREMENTS.B2.minQuizScore;
 
   return {
+    a2Learned,
+    a2Total: a2List.length,
+    a2BestQuiz,
+    b1Eligible,
     b1Learned,
     b1Total: b1List.length,
     b1BestQuiz,
@@ -153,7 +197,7 @@ export function calculateStreakDays(dailyLog: Record<string, DailyActivity>): nu
     const d = String(cursor.getDate()).padStart(2, '0');
     const key = `${y}-${m}-${d}`;
     const entry = dailyLog[key];
-    const hasActivity = entry && entry.learned + entry.quizzes + entry.conversations > 0;
+    const hasActivity = entry && entry.learned + entry.quizzes + entry.conversations + (entry.stories ?? 0) > 0;
     if (hasActivity) {
       streak++;
     } else if (i > 0) {
@@ -173,7 +217,7 @@ export function getLast14DaysActivity(dailyLog: Record<string, DailyActivity>): 
     const m = String(cursor.getMonth() + 1).padStart(2, '0');
     const d = String(cursor.getDate()).padStart(2, '0');
     const key = `${y}-${m}-${d}`;
-    days.push(dailyLog[key] ?? { date: key, learned: 0, quizzes: 0, conversations: 0 });
+    days.push(dailyLog[key] ?? { date: key, learned: 0, quizzes: 0, conversations: 0, stories: 0 });
     cursor.setDate(cursor.getDate() + 1);
   }
   return days;
@@ -201,7 +245,8 @@ export function appendQuizAttempt(
 
   const eligibility = computeLevelEligibility(nextProgress, allExpressions);
   nextProgress.levelUnlocked = {
-    B1: true,
+    A2: true,
+    B1: progress.levelUnlocked.B1 || eligibility.b1Eligible,
     'B1+': progress.levelUnlocked['B1+'] || eligibility.b1PlusEligible,
     B2: progress.levelUnlocked.B2 || eligibility.b2Eligible,
   };

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { CONVERSATIONS } from '@/src/data/conversations';
 import { UNIT_MAP } from '@/src/data/units';
+import { UNIT_PHOTO_MAP } from '@/src/data/visualThemes';
 import {
   speakConversationSequence,
   speakText,
@@ -190,8 +191,8 @@ export function ConversationsView({
       {/* Banner */}
       <section className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 min-h-[168px] flex items-end">
         <img
-          src="/src/assets/images/dialogue_cafe_scene_1797993037960.jpg"
-          alt="مقهى هادئ يمثل أجواء المحادثات الإنجليزية الواقعية"
+          src={UNIT_PHOTO_MAP[conv.unitId] ?? '/src/assets/images/dialogue_cafe_scene_1797993037960.jpg'}
+          alt={conv.titleAr}
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-70"
         />
@@ -202,7 +203,7 @@ export function ConversationsView({
         <div className="relative z-10 p-6 sm:p-7">
           <h1 className="text-2xl font-bold text-white">المحادثات الواقعية</h1>
           <p className="text-sm text-slate-200/90 mt-1 max-w-2xl">
-            حوارات طبيعية بمستوى B1–B2 بين شخصين. استمع لكل متحدث أو شغّل الحوار كاملاً، واضغط على أي تعبير مُظلل لإظهار شرحه الفوري.
+            حوارات طبيعية بمستوى <span dir="ltr" className="inline-block font-en font-medium">A2–B2</span> بين شخصين. استمع لكل متحدث أو شغّل الحوار كاملاً، واضغط على أي تعبير مُظلل لإظهار شرحه الفوري.
           </p>
         </div>
       </section>

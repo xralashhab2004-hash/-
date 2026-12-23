@@ -1,6 +1,7 @@
 import {
   Bookmark,
   BookOpen,
+  BookOpenText,
   LayoutDashboard,
   Menu,
   MessageSquareText,
@@ -21,6 +22,8 @@ interface SidebarProps {
   onChangeAccent: (accent: 'en-US' | 'en-GB') => void;
   learnedCount: number;
   totalCount: number;
+  completedStoriesCount: number;
+  totalStoriesCount: number;
   favoriteCount: number;
   reviewCount: number;
   mobileOpen: boolean;
@@ -35,6 +38,7 @@ const NAV_ITEMS: {
 }[] = [
   { id: 'dashboard', labelAr: 'لوحة التقدم', labelEn: 'Dashboard', icon: LayoutDashboard },
   { id: 'library', labelAr: 'مكتبة الجمل', labelEn: 'Expressions', icon: BookOpen },
+  { id: 'stories', labelAr: 'القصص التفاعلية', labelEn: 'Stories', icon: BookOpenText },
   { id: 'practice', labelAr: 'التدريب التفاعلي', labelEn: 'Practice Lab', icon: Target },
   { id: 'conversations', labelAr: 'المحادثات الواقعية', labelEn: 'Conversations', icon: MessageSquareText },
   { id: 'saved', labelAr: 'المفضلة والمراجعة', labelEn: 'Saved & Review', icon: Bookmark },
@@ -49,6 +53,8 @@ export function Sidebar({
   onChangeAccent,
   learnedCount,
   totalCount,
+  completedStoriesCount,
+  totalStoriesCount,
   favoriteCount,
   reviewCount,
   mobileOpen,
@@ -108,6 +114,10 @@ export function Sidebar({
               {savedTotal > 0 ? (
                 <span className="font-mono-num text-xs text-slate-500 dark:text-slate-400 shrink-0">
                   {savedTotal}
+                </span>
+              ) : item.id === 'stories' ? (
+                <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                  {completedStoriesCount}/{totalStoriesCount}
                 </span>
               ) : (
                 <span

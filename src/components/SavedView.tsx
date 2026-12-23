@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bookmark, Eye, RotateCcw, Target, Volume2 } from 'lucide-react';
 import { ExpressionCard } from '@/src/components/ExpressionCard';
+import { ExpressionIllustration } from '@/src/components/ExpressionIllustration';
 import { speakText } from '@/src/services/speech';
 import type { Expression, LearningProgress } from '@/src/types/learning';
 
@@ -144,9 +145,13 @@ export function SavedView({
               بطاقة {safeIndex + 1} من {activeList.length} · {currentCard.level}
             </div>
 
+            <div className="max-w-xs mx-auto">
+              <ExpressionIllustration expression={currentCard} compact showCaption={revealed} />
+            </div>
+
             <div
               dir="ltr"
-              className="font-en text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-snug py-2"
+              className="font-en text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-snug py-1"
             >
               {currentCard.english}
             </div>
