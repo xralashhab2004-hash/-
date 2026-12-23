@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Daily English Expressions",
+  "description": "منصة تعليمية احترافية لتعلم الجمل والتعبيرات الإنجليزية الطبيعية في الحياة اليومية (B1–B2) مع محادثات واقعية وتدريبات تفاعلية ولوحة متابعة التقدم.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
